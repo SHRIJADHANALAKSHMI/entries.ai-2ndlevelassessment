@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Details</title>
+    <link rel="stylesheet" href="dashboard.css"/>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Employee Details</h1>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Search... ">
+                <select id="searchFilter">
+                    <option value="name">Name</option>
+                    <option value="department">Department</option>
+                </select>
+                <button type="button" onclick="filterEmployees()">Search</button>
+            </div>
+            <br>
+            <table id="employeeTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Salary</th>
+                        <th>Joining Date</th>
+                    </tr>
+                    <tr>
+                        <td>shrija </td>
+                        <td>shrija@example.com</td>
+                        <td>IT</td>
+                        <td>50000</td>
+                        <td>2021-01-01</td>
+                    </tr>
+                    <tr>
+                        <td>janaki</td>
+                        <td>janaki@gmail.com</td>
+                        <td>HR</td>
+                        <td>60000</td>
+                        <td>2020-02-01</td>
+                    </tr>
+                
+                    <tr>
+                        <td colspan="5" id="noData" style="display:none; text-align:center;">No employee data available.</td>
+                    </tr>
+                    
+
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let allEmployees = [];
+
+        function loadEmployees() {
+            fetch("http://localhost:3000/api/employees")
+                .then(response => response.json())
+                .then(data => {
+                    allEmployees = data; 
+                    renderTable(allEmployees);
+                })
+                .catch(error => console.error("Error loading employees:", error));
+        }
+
+        function renderTable(employees) {
+            const tableBody = document.querySelector("#employeeTable tbody");
+            tableBody.innerHTML = "";
+
+            employees.forEach(emp => {
+                const row = `<tr>
+                    <td>${emp.name}</td>
+                    <td>${emp.email}</td>
+                    <td>${emp.department || emp.department_name || ''}</td>
+                    <td>$${Number(emp.salary).toLocaleString()}</td>
+                    <td>${emp.joiningdate}</td>
+                </tr>`;
+                tableBody.innerHTML += row;
+            });
+        }
+        function filterEmployees() {
+            const searchInput = document.getElementById("searchInput").value.toLowerCase();
+            const filterValue = document.getElementById("searchFilter").value;
+
+            const filtered = allEmployees.filter(emp => {
+                if (filterValue === "name") {
+                    return emp.name.toLowerCase().includes(searchInput);
+                } else if (filterValue === "department") {
+                    const dept = emp.department || emp.department_name || '';
+                    return dept.toLowerCase().includes(searchInput);
+                }
+                return true;
+            });
+
+            renderTable(filtered);
+        }
+
+        window.onload = loadEmployees;
+        function getemployee(){
+            fetch("http://localhost:3000/api/employees")
+                .then(response => response.json())
+                .then(data => {
+                    return data;
+                })
+                .catch(error => console.error("Error fetching employee:", error));
+        }
+        function loadEmployees() {
+            fetch("http://localhost:3000/api/employees")
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.querySelector("#employeeTable tbody");
+                    data.forEach(emp => {
+                        const row = `<tr>
+                            <td>${emp.name}</td>
+                            <td>${emp.email}</td>
+                            <td>${emp.department}</td>
+                            <td>${emp.salary}</td>
+                            <td>${emp.joiningdate}</td>
+                        </tr>`;
+                        tableBody.innerHTML += row;
+                    });
+                })
+                .catch(error => console.error("Error loading employees:", error));
+        }
+        function updateEmployee(id,updateData){
+            fetch(`http://localhost:3000/api/employees/${id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(updateData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log("Employee updated:", data);
+                loadEmployees(); 
+            })
+            .catch(error => console.error("Error updating employee:", error));
+        }
+    </script>
+</body>
+</html>
